@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Film Negative Converter</title>
+<style>
+body { font-family: sans-serif; text-align: center; background:#111; color:white; }
+canvas { max-width: 90%; margin-top: 10px; }
+button { padding:10px 20px; margin:10px; }
+</style>
+</head>
+<body>
+
+<h2>Negative → Positive</h2>
+
+<input type="file" id="upload">
+<br>
+<button onclick="convert()">Convert</button>
+
+<br>
+<canvas id="canvas"></canvas>
+
+<script>
+let img = new Image();
+let canvas = document.getElementById("canvas");
+let ctx = canvas.getContext("2d");
+
+document.getElementById("upload").onchange = function(e){
+    let file = e.target.files[0];
+    let reader = new FileReader();
+    reader.onload = function(evt){
+        img.src = evt.target.result;
+    }
+    reader.readAsDataURL(file);
+}
+
+img.onload = function(){
+    canvas.width = img.width;
+    canvas.height = img.height;
+    ctx.drawImage(img, 0, 0);
+}
+
+function convert(){
+    let imageData = ctx.getImageData(0,0,canvas.width,canvas.height);
+    let data = imageData.data;
+
+    for(let i=0; i<data.length; i+=4){
+        // invert colors
+        data[i] = 255 - data[i];     // R
+        data[i+1] = 255 - data[i+1]; // G
+        data[i+2] = 255 - data[i+2]; // B
+
+        // simple contrast boost
+        data[i] = Math.min(255, data[i]*1.2);
+        data[i+1] = Math.min(255, data[i+1]*1.2);
+        data[i+2] = Math.min(255, data[i+2]*1.2);
+    }
+
+    ctx.putImageData(imageData,0,0);
+}
+</script>
+
+</body>
+</html>
